@@ -1,30 +1,30 @@
 class Shenan < Formula
   desc "Securely share secrets using SSH keys"
   homepage "https://github.com/jhnlsn/shenan"
-  version "0.1.0"
+  version "0.1.1"
   license "MIT"
 
   on_macos do
     on_intel do
-      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.0/shenan-v0.1.0-x86_64-apple-darwin.tar.gz"
-      sha256 "5d78635683e73f5a747d93d1f1df553a5014fd837dfa94e8caa423b7ae07cb6c"
+      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.1/shenan-v0.1.1-x86_64-apple-darwin.tar.gz"
+      sha256 "210acb3ca3b6744fec3c93a33fb3b52e5ec6eb205e2df209f47c30c4a1268d05"
     end
 
     on_arm do
-      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.0/shenan-v0.1.0-aarch64-apple-darwin.tar.gz"
-      sha256 "ad3722c8053d47cc82f19b3d2012c8367b746e491d9a4aca3b026834f4c692cc"
+      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.1/shenan-v0.1.1-aarch64-apple-darwin.tar.gz"
+      sha256 "f988809406df24f8b16664b7c8a146d9e800fbf714b2facf1dbd4decd64bdf85"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.0/shenan-v0.1.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "d4e7fae7690d157a97cbc669acf9973b5cbb82a2b372f3eb6a94f4ecebb6cbbb"
+      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.1/shenan-v0.1.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "6c79dbbb3b00d19fb70e7c45f6af20c492d6db81e3dbf8267daaf6187c6973e9"
     end
 
     on_arm do
-      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.0/shenan-v0.1.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "0552180e43989deefe8a6ab9311521b7e77f46f58e8b23d9ecc898f35b074287"
+      url "https://github.com/jhnlsn/shenan/releases/download/v0.1.1/shenan-v0.1.1-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "372acf673c2f66ddb29cd26b6b849ca191c9a3fb11ddb6c53b46baa97c1bc526"
     end
   end
 
