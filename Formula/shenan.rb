@@ -1,7 +1,6 @@
 class Shenan < Formula
   desc "Securely share secrets using SSH keys"
   homepage "https://github.com/jhnlsn/shenan"
-  version "0.1.1"
   license "MIT"
 
   on_macos do
@@ -30,5 +29,9 @@ class Shenan < Formula
 
   def install
     bin.install "shenan"
+  end
+
+  test do
+    assert_match "Usage: shenan", shell_output("#{bin}/shenan --help")
   end
 end

@@ -4,73 +4,41 @@ on:
   repository_dispatch:
     types: [shenan-release]
 
+permissions: {}
+
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-
+      pull-requests: write
+    env:
+      VERSION: ${{ github.event.client_payload.tag }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Compute checksums and rewrite formula
-        env:
-          VERSION: ${{ github.event.client_payload.tag }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: '4.1'
+      - name: Verify all release archives and update the formula
         run: |
-          set -euo pipefail
-          BASE_URL="https://github.com/jhnlsn/shenan/releases/download/${VERSION}"
-          VER="${VERSION#v}"
-
-          declare -A SHA
-          for TARGET in x86_64-apple-darwin aarch64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
-            curl -fsSL "${BASE_URL}/shenan-${VERSION}-${TARGET}.tar.gz.sha256" -o "${TARGET}.sha256"
-            SHA[$TARGET]=$(awk '{print $1}' "${TARGET}.sha256")
-          done
-
-          cat > Formula/shenan.rb << FORMULA
-          class Shenan < Formula
-            desc "Securely share secrets using SSH keys"
-            homepage "https://github.com/jhnlsn/shenan"
-            version "${VER}"
-            license "MIT"
-
-            on_macos do
-              on_intel do
-                url "${BASE_URL}/shenan-${VERSION}-x86_64-apple-darwin.tar.gz"
-                sha256 "${SHA[x86_64-apple-darwin]}"
-              end
-
-              on_arm do
-                url "${BASE_URL}/shenan-${VERSION}-aarch64-apple-darwin.tar.gz"
-                sha256 "${SHA[aarch64-apple-darwin]}"
-              end
-            end
-
-            on_linux do
-              on_intel do
-                url "${BASE_URL}/shenan-${VERSION}-x86_64-unknown-linux-gnu.tar.gz"
-                sha256 "${SHA[x86_64-unknown-linux-gnu]}"
-              end
-
-              on_arm do
-                url "${BASE_URL}/shenan-${VERSION}-aarch64-unknown-linux-gnu.tar.gz"
-                sha256 "${SHA[aarch64-unknown-linux-gnu]}"
-              end
-            end
-
-            def install
-              bin.install "shenan"
-            end
-          end
-          FORMULA
-
-      - name: Commit and push
+          ruby scripts/update-shenan.rb "$VERSION"
+          ruby -c Formula/shenan.rb
+      - name: Open a release PR for maintainer review
         env:
-          VERSION: ${{ github.event.client_payload.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if git diff --quiet -- Formula/shenan.rb; then
+            exit 0
+          fi
+          branch="bump/shenan-$VERSION"
+          title="chore: update shenan formula to $VERSION"
+          git switch -c "$branch"
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Formula/shenan.rb
-          git diff --staged --quiet && echo "No changes" && exit 0
-          git commit -m "chore: update shenan formula to ${VERSION}"
-          git push
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$title" -- Formula/shenan.rb
+          gh auth setup-git
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "$title" \
+            --body "Verified all four archives against https://github.com/jhnlsn/shenan/releases/tag/$VERSION. Approve the workflow runs and review before squash merging."
